@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>ENKOMOS - Mobile Dashboard</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        body {
+            font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Roboto', sans-serif;
+            background: linear-gradient(135deg, #0a3e2a 0%, #1a5c3a 100%);
+            color: #f0f0e0;
+            padding: 16px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        h1 {
+            text-align: center;
+            font-size: 1.8em;
+            letter-spacing: 1px;
+            margin-bottom: 4px;
+        }
+        
+        .subtitle {
+            text-align: center;
+            font-size: 0.7em;
+            opacity: 0.7;
+            margin-bottom: 20px;
+        }
+        
+        /* Status Bar */
+        .status-bar {
+            background: rgba(0,0,0,0.4);
+            border-radius: 16px;
+            padding: 12px;
+            margin-bottom: 20px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 10px;
+            font-size: 0.8em;
+        }
+        
+        .status-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .led {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #2ecc71;
+            box-shadow: 0 0 4px #2ecc71;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        /* Zone Cards */
+        .zone-card {
+            background: rgba(0,0,0,0.4);
+            border-radius: 20px;
+            padding: 16px;
+            margin-bottom: 16px;
+            backdrop-filter: blur(4px);
+            border: 1px solid rgba(255,255,255,0.15);
+        }
+        
+        .zone-title {
+            font-size: 1.2em;
+            font-weight: bold;
+            margin-bottom: 12px;
+            border-left: 3px solid #ffd700;
+            padding-left: 10px;
+        }
+        
+        .sensor-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+        
+        .sensor {
+            background: rgba(0,0,0,0.3);
+            padding: 8px 4px;
+            border-radius: 12px;
+            text-align: center;
+        }
+        
+        .sensor-label {
+            font-size: 0.65em;
+            opacity: 0.7;
+        }
+        
+        .sensor-value {
+            font-size: 1.1em;
+            font-weight: bold;
+        }
+        
+        .slider-container {
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid rgba(255,255,255,0.15);
+        }
+        
+        .slider-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.75em;
+            margin-bottom: 6px;
+        }
+        
+        input[type="range"] {
+            width: 100%;
+            height: 5px;
+            -webkit-appearance: none;
+            background: linear-gradient(90deg, #2ecc71, #e74c3c);
+            border-radius: 5px;
+        }
+        
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 18px;
+            height: 18px;
+            background: #ffd700;
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 0 6px #ffd700;
+        }
+        
+        .override-badge {
+            display: inline-block;
+            background: #ff6600;
+            padding: 2px 8px;
+            border-radius: 20px;
+            font-size: 0.6em;
+            margin-left: 8px;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 12px;
+        }
+        
+        button {
+            background: rgba(255,255,255,0.15);
+            border: none;
+            color: white;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.7em;
+            cursor: pointer;
+        }
+        
+        button:active {
+            background: rgba(255,255,255,0.3);
+        }
+        
+        .btn-danger {
+            background: rgba(220, 53, 69, 0.5);
+        }
+        
+        .refresh-note {
+            text-align: center;
+            font-size: 0.6em;
+            opacity: 0.5;
+            margin-top: 20px;
+        }
+        
+        .alert-bar {
+            background: rgba(0,0,0,0.4);
+            border-radius: 16px;
+            padding: 10px;
+            margin-bottom: 16px;
+            font-size: 0.75em;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🌿 ENKOMOS</h1>
+        <div class="subtitle">Energy & Keystone Operating System</div>
+        
+        <div class="status-bar">
+            <div class="status-item"><span class="led"></span> Mode: Auto</div>
+            <div class="status-item">🔋 78%</div>
+            <div class="status-item">⚡ 12.4 kW</div>
+            <div class="status-item">💧 ORP: 312 mV</div>
+        </div>
+        
+        <div class="alert-bar" id="alertBar">
+            ✅ All systems normal
+        </div>
+        
+        <div id="zonesContainer"></div>
+        
+        <div class="refresh-note">
+            Touch sliders for manual override | Auto-refresh every 5 sec
+        </div>
+    </div>
+    
+    <script>
+        // Zone names
+        const zoneNames = {
+            1: "Normal Produce",
+            2: "Mushrooms",
+            3: "Herbs",
+            4: "Vegetables",
+            5: "Other Produce",
+            6: "Reserve"
+        };
+        
+        // Simulated sensor data
+        let sensorData = {
+            1: { temp: 24.2, humidity: 65, co2: 420, vpd: 0.82, manual: false, manualUntil: 0, tempTarget: 24, humTarget: 65 },
+            2: { temp: 18.5, humidity: 88, co2: 850, vpd: 0.35, manual: false, manualUntil: 0, tempTarget: 18, humTarget: 88 },
+            3: { temp: 23.0, humidity: 58, co2: 550, vpd: 0.91, manual: false, manualUntil: 0, tempTarget: 23, humTarget: 58 },
+            4: { temp: 25.1, humidity: 62, co2: 480, vpd: 0.88, manual: false, manualUntil: 0, tempTarget: 25, humTarget: 62 },
+            5: { temp: 22.5, humidity: 70, co2: 500, vpd: 0.72, manual: false, manualUntil: 0, tempTarget: 22, humTarget: 70 },
+            6: { temp: 20.0, humidity: 60, co2: 450, vpd: 0.75, manual: false, manualUntil: 0, tempTarget: 20, humTarget: 60 }
+        };
+        
+        // Simulate random changes
+        function simulateChanges() {
+            for (let i = 1; i <= 6; i++) {
+                if (!sensorData[i].manual || Date.now() > sensorData[i].manualUntil) {
+                    if (sensorData[i].manual && Date.now() > sensorData[i].manualUntil) {
+                        sensorData[i].manual = false;
+                    }
+                    // Natural drift
+                    sensorData[i].temp += (Math.random() - 0.5) * 0.3;
+                    sensorData[i].temp = Math.min(40, Math.max(10, sensorData[i].temp));
+                    sensorData[i].humidity += (Math.random() - 0.5) * 1.5;
+                    sensorData[i].humidity = Math.min(95, Math.max(30, sensorData[i].humidity));
+                    sensorData[i].co2 += (Math.random() - 0.5) * 10;
+                    sensorData[i].co2 = Math.min(1500, Math.max(350, sensorData[i].co2));
+                    
+                    // Calculate VPD
+                    let svp = 0.6108 * Math.exp((17.27 * sensorData[i].temp) / (sensorData[i].temp + 237.3));
+                    let avp = svp * (sensorData[i].humidity / 100);
+                    sensorData[i].vpd = Math.round((svp - avp) * 100) / 100;
+                }
+            }
+        }
+        
+        // Set manual override
+        function setManualOverride(zoneId, durationMinutes = 240) {
+            sensorData[zoneId].manual = true;
+            sensorData[zoneId].manualUntil = Date.now() + (durationMinutes * 60 * 1000);
+            document.getElementById(`overrideBadge_${zoneId}`).style.display = 'inline-block';
+            document.getElementById(`alertBar`).innerHTML = `🖐️ Zone ${zoneId} manual override active for ${durationMinutes} min`;
+            setTimeout(() => {
+                if (document.getElementById(`alertBar`).innerHTML.includes(`Zone ${zoneId}`)) {
+                    document.getElementById(`alertBar`).innerHTML = `✅ All systems normal`;
+                }
+            }, 3000);
+            renderZones();
+        }
+        
+        // Clear manual override
+        function clearManualOverride(zoneId) {
+            sensorData[zoneId].manual = false;
+            sensorData[zoneId].manualUntil = 0;
+            document.getElementById(`overrideBadge_${zoneId}`).style.display = 'none';
+            document.getElementById(`alertBar`).innerHTML = `✅ Zone ${zoneId} returned to AI control`;
+            setTimeout(() => {
+                if (document.getElementById(`alertBar`).innerHTML.includes(`Zone ${zoneId}`)) {
+                    document.getElementById(`alertBar`).innerHTML = `✅ All systems normal`;
+                }
+            }, 2000);
+            renderZones();
+        }
+        
+        // Handle slider change
+        function sliderChange(zoneId, type, value) {
+            if (!sensorData[zoneId].manual) {
+                // Auto-activate manual override when slider is touched
+                setManualOverride(zoneId, 240);
+            }
+            if (type === 'temp') {
+                sensorData[zoneId].tempTarget = parseFloat(value);
+                document.getElementById(`tempTarget_${zoneId}`).innerText = value + '°C';
+            } else {
+                sensorData[zoneId].humTarget = parseInt(value);
+                document.getElementById(`humTarget_${zoneId}`).innerText = value + '%';
+            }
+        }
+        
+        // Render all zones
+        function renderZones() {
+            const container = document.getElementById('zonesContainer');
+            let html = '';
+            
+            for (let i = 1; i <= 6; i++) {
+                const z = sensorData[i];
+                const isManual = z.manual && Date.now() < z.manualUntil;
+                const remainingMin = isManual ? Math.max(0, Math.floor((z.manualUntil - Date.now()) / 60000)) : 0;
+                
+                html += `
+                    <div class="zone-card">
+                        <div class="zone-title">
+                            Zone ${i}: ${zoneNames[i]}
+                            ${isManual ? `<span class="override-badge" id="overrideBadge_${i}">MANUAL (${remainingMin} min)</span>` : `<span class="override-badge" id="overrideBadge_${i}" style="display:none">MANUAL</span>`}
+                        </div>
+                        <div class="sensor-grid">
+                            <div class="sensor">
+                                <div class="sensor-label">🌡️ Temp</div>
+                                <div class="sensor-value">${z.temp.toFixed(1)}°C</div>
+                            </div>
+                            <div class="sensor">
+                                <div class="sensor-label">💧 Humidity</div>
+                                <div class="sensor-value">${z.humidity.toFixed(0)}%</div>
+                            </div>
+                            <div class="sensor">
+                                <div class="sensor-label">CO₂</div>
+                                <div class="sensor-value">${Math.round(z.co2)} ppm</div>
+                            </div>
+                            <div class="sensor">
+                                <div class="sensor-label">💨 VPD</div>
+                                <div class="sensor-value">${z.vpd.toFixed(2)} kPa</div>
+                            </div>
+                        </div>
+                        <div class="slider-container">
+                            <div class="slider-label">
+                                <span>🌡️ Temp Target</span>
+                                <span id="tempTarget_${i}">${z.tempTarget}°C</span>
+                            </div>
+                            <input type="range" id="tempSlider_${i}" min="10" max="40" step="0.5" value="${z.tempTarget}"
+                                   oninput="sliderChange(${i}, 'temp', this.value)">
+                            <div class="slider-label" style="margin-top: 10px;">
+                                <span>💧 Humidity Target</span>
+                                <span id="humTarget_${i}">${z.humTarget}%</span>
+                            </div>
+                            <input type="range" id="humSlider_${i}" min="30" max="90" step="1" value="${z.humTarget}"
+                                   oninput="sliderChange(${i}, 'humidity', this.value)">
+                        </div>
+                        <div class="button-group">
+                            <button onclick="clearManualOverride(${i})">Clear Override</button>
+                            <button onclick="setManualOverride(${i}, 240)">Override 4H</button>
+                        </div>
+                    </div>
+                `;
+            }
+            container.innerHTML = html;
+        }
+        
+        // Auto refresh
+        function refresh() {
+            simulateChanges();
+            renderZones();
+        }
+        
+        // Start
+        renderZones();
+        setInterval(refresh, 5000);
+    </script>
+</body>
+</html>
